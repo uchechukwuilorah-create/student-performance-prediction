@@ -3,12 +3,18 @@ import pandas as pd
 import numpy as np
 import pickle
 
-# Load the model and scaler
-with open('model.pkl', 'rb') as f:
-    model = pickle.load(f)
+# Load the model, scaler, and feature names
+@st.cache_resource
+def load_assets():
+    with open('model.pkl', 'rb') as f:
+        model = pickle.load(f)
+    with open('scaler.pkl', 'rb') as f:
+        scaler = pickle.load(f)
+    with open('feature_names.pkl', 'rb') as f:
+        features = pickle.load(f)
+    return model, scaler, features
 
-with open('scaler.pkl', 'rb') as f:
-    scaler = pickle.load(f)
+model, scaler, features = load_assets()
 
 # Define the class mapping
 class_mapping = {
@@ -50,8 +56,7 @@ with col2:
 input_data = pd.DataFrame([[
     age, gender, ethnicity, parental_edu, study_time, absences, 
     tutoring, parental_support, extracurricular, sports, music, volunteering
-]], columns=['Age', 'Gender', 'Ethnicity', 'ParentalEducation', 'StudyTimeWeekly', 'Absences', 
-             'Tutoring', 'ParentalSupport', 'Extracurricular', 'Sports', 'Music', 'Volunteering'])
+]], columns=features)
 
 # Scale the input
 input_scaled = scaler.transform(input_data)
